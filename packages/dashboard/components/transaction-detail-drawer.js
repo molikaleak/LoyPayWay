@@ -67,7 +67,6 @@ export function TransactionDetailDrawer({ transaction, onClose }) {
                 {JSON.stringify({
                   md5Hash: transaction.md5Hash,
                   fromAccountId: transaction.fromAccountId || "N/A",
-                  demoMode: transaction.demoAutoConfirm || false,
                 }, null, 2)}
               </pre>
             </div>

@@ -7,7 +7,7 @@ const merchantRoutes = require("./routes/merchant.route");
 const qrRoutes = require("./routes/qr.route");
 const voiceRoutes = require("./routes/voice.route");
 const webhookRoutes = require("./routes/webhook.route");
-const { initDatabase, seedDemoData } = require("./store");
+const { initDatabase } = require("./store");
 
 function createApp() {
   const app = express();
@@ -67,7 +67,6 @@ function createApp() {
 
 async function start() {
   await initDatabase();
-  await seedDemoData();
 
   const port = Number(process.env.PORT || 3000);
   const host = process.env.HOST || "0.0.0.0";

@@ -14,10 +14,11 @@ export function ShellHeader() {
         <p className="eyebrow">Loy Payway Gateway</p>
         <h2 className="topbar-title">{selectedMerchant?.name || "Choose a merchant"}</h2>
       </div>
-      <div className="topbar-controls">
+      <div className="topbar-controls" style={{ flexWrap: "wrap", alignItems: "center" }}>
         <button
           type="button"
           className="button"
+          style={{ whiteSpace: "nowrap" }}
           onClick={() => setEnabled(!enabled)}
           title={enabled ? "Mute payment voice alerts" : "Enable payment voice alerts"}
         >
@@ -35,13 +36,16 @@ export function ShellHeader() {
         <button
           type="button"
           className="button"
+          style={{ whiteSpace: "nowrap" }}
           disabled={speaking}
           onClick={() => announcePayment({ amount: 4.5, currency: "USD", force: true })}
           title="Test Gemini payment voice announcement"
         >
           {speaking ? "Speaking..." : "Test Voice"}
         </button>
-        <span className="mode-pill">{loading ? "Loading..." : "System Active"}</span>
+        <span className="mode-pill" style={{ whiteSpace: "nowrap" }}>
+          {loading ? "Loading..." : "System Active"}
+        </span>
         <select
           className="select"
           value={selectedMerchantId}

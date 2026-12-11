@@ -9,7 +9,7 @@ const router = express.Router();
 
 router.post("/generate", merchantRateLimit, auth, async (req, res, next) => {
   try {
-    const { amount, currency = "USD", externalRef, demoAutoConfirm = true } = req.body || {};
+    const { amount, currency = "USD", externalRef, demoAutoConfirm = false } = req.body || {};
     const payload = await generateQR({
       accountId: req.merchant.accountId,
       merchantName: req.merchant.name,

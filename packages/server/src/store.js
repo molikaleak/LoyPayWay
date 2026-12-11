@@ -220,50 +220,6 @@ async function getStats(filter = {}) {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Demo Seed
-// ---------------------------------------------------------------------------
-
-async function seedDemoData() {
-  if (useDatabase) {
-    const count = await prisma.merchant.count();
-    if (count > 0) return;
-  } else {
-    if (memMerchants.size > 0) return;
-  }
-
-  const merchant = await createMerchant({
-    id: "demo-merchant-id",
-    apiKey: "demo-api-key-sunrise-coffee-premium",
-    name: "Sunrise Coffee",
-    accountId: process.env.BAKONG_ACCOUNT_ID || "012345678@aclb",
-    telegramChatId: process.env.TELEGRAM_CHAT_ID || "",
-  });
-
-  const samples = [
-    { amount: 4.5, status: "SUCCESS", createdAt: new Date(Date.now() - 3600_000) },
-    { amount: 6.75, status: "PENDING", createdAt: new Date(Date.now() - 1800_000) },
-    { amount: 2.0, status: "EXPIRED", createdAt: new Date(Date.now() - 7200_000) },
-  ];
-
-  for (const [index, sample] of samples.entries()) {
-    await saveTransaction({
-      id: crypto.randomUUID(),
-      md5Hash: crypto.createHash("md5").update(`${merchant.id}-${index}`).digest("hex"),
-      qrString: `demo-sample-${index}`,
-      amount: sample.amount,
-      currency: "USD",
-      status: sample.status,
-      fromAccountId: sample.status === "SUCCESS" ? "demo-user@bakong" : null,
-      externalRef: `demo-${index + 1}`,
-      merchantId: merchant.id,
-      createdAt: sample.createdAt,
-      confirmedAt: sample.status === "SUCCESS" ? new Date() : null,
-      demoAutoConfirm: true,
-    });
-  }
-}
-
 module.exports = {
   initDatabase,
   createMerchant,
@@ -275,7 +231,6 @@ module.exports = {
   listMerchants,
   listTransactions,
   saveTransaction,
-  seedDemoData,
   updateMerchant,
   updateTransaction,
 };

@@ -52,7 +52,7 @@ export function OnboardingCard() {
           <input
             value={form.name}
             onChange={(event) => setForm({ ...form, name: event.target.value })}
-            placeholder="Sunrise Coffee"
+            placeholder="Your business name"
             required
           />
         </label>

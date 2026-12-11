@@ -14,7 +14,6 @@ export function GeneratorConsole() {
     amount: "4.50",
     currency: "USD",
     externalRef: "",
-    demoAutoConfirm: true,
   });
   const [transaction, setTransaction] = useState(null);
   const [status, setStatus] = useState("");
@@ -79,7 +78,6 @@ export function GeneratorConsole() {
           amount: Number(form.amount),
           currency: form.currency,
           externalRef: form.externalRef || undefined,
-          demoAutoConfirm: form.demoAutoConfirm,
         }),
       });
 
