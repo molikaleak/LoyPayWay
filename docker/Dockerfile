@@ -12,7 +12,7 @@ RUN npm ci --workspace=@loy-payway/core --workspace=@loy-payway/server --include
 COPY packages/core ./packages/core
 COPY packages/server ./packages/server
 
-RUN npx --workspace=@loy-payway/server prisma generate --schema=packages/server/prisma/schema.prisma
+RUN npx --workspace=@loy-payway/server prisma generate
 
 ENV NODE_ENV=production
 EXPOSE 3000
