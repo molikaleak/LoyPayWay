@@ -1,65 +1,80 @@
 "use client";
 
 import { useMerchantSession } from "./merchant-session";
+import { useTheme } from "./theme-provider";
 import { useVoiceAlerts } from "./voice-provider";
 
 export function ShellHeader() {
   const { selectedMerchant, merchants, selectedMerchantId, setSelectedMerchantId, loading } =
     useMerchantSession();
   const { enabled, language, speaking, setEnabled, setLanguage, announcePayment } = useVoiceAlerts();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="topbar">
-      <div>
-        <p className="eyebrow">Loy Payway Gateway</p>
-        <h2 className="topbar-title">{selectedMerchant?.name || "Choose a merchant"}</h2>
+      <div className="topbar-identity">
+        <p className="eyebrow">Active Merchant</p>
+        <h2 className="topbar-title">{selectedMerchant?.name || "No merchant selected"}</h2>
       </div>
-      <div className="topbar-controls" style={{ flexWrap: "wrap", alignItems: "center" }}>
+      <div className="topbar-controls">
         <button
           type="button"
-          className="button"
-          style={{ whiteSpace: "nowrap" }}
-          onClick={() => setEnabled(!enabled)}
-          title={enabled ? "Mute payment voice alerts" : "Enable payment voice alerts"}
+          className="button button-sm"
+          onClick={toggleTheme}
+          title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
         >
-          {enabled ? "🔊 Voice On" : "🔇 Voice Off"}
+          {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
         </button>
-        <select
-          className="select"
-          aria-label="Voice language"
-          value={language}
-          onChange={(event) => setLanguage(event.target.value)}
-        >
-          <option value="km">KH (ខ្មែរ)</option>
-          <option value="en">EN (English)</option>
-        </select>
-        <button
-          type="button"
-          className="button"
-          style={{ whiteSpace: "nowrap" }}
-          disabled={speaking}
-          onClick={() => announcePayment({ amount: 4.5, currency: "USD", force: true })}
-          title="Test Gemini payment voice announcement"
-        >
-          {speaking ? "Speaking..." : "Test Voice"}
-        </button>
-        <span className="mode-pill" style={{ whiteSpace: "nowrap" }}>
-          {loading ? "Loading..." : "System Active"}
+
+        <div className="control-group" role="group" aria-label="Voice alerts">
+          <button
+            type="button"
+            className={`button button-sm ${enabled ? "button-active" : ""}`}
+            onClick={() => setEnabled(!enabled)}
+            title={enabled ? "Mute payment voice alerts" : "Enable payment voice alerts"}
+          >
+            {enabled ? "🔊 On" : "🔇 Off"}
+          </button>
+          <select
+            className="select select-sm"
+            aria-label="Voice language"
+            value={language}
+            onChange={(event) => setLanguage(event.target.value)}
+          >
+            <option value="km">KH</option>
+            <option value="en">EN</option>
+          </select>
+          <button
+            type="button"
+            className="button button-sm"
+            disabled={speaking}
+            onClick={() => announcePayment({ amount: 4.5, currency: "USD", force: true })}
+            title="Test Gemini payment voice announcement"
+          >
+            {speaking ? "..." : "Test"}
+          </button>
+        </div>
+
+        <span className="mode-pill">
+          <span className="status-dot" />
+          {loading ? "Syncing" : "Live"}
         </span>
-        <select
-          className="select"
-          value={selectedMerchantId}
-          onChange={(event) => setSelectedMerchantId(event.target.value)}
-        >
-          {merchants.length === 0 ? <option value="">No merchants yet</option> : null}
-          {merchants.map((merchant) => (
-            <option value={merchant.id} key={merchant.id}>
-              {merchant.name}
-            </option>
-          ))}
-        </select>
+
+        {merchants.length > 0 ? (
+          <select
+            className="select select-sm merchant-select"
+            aria-label="Select merchant"
+            value={selectedMerchantId}
+            onChange={(event) => setSelectedMerchantId(event.target.value)}
+          >
+            {merchants.map((merchant) => (
+              <option value={merchant.id} key={merchant.id}>
+                {merchant.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
       </div>
     </header>
   );
 }
-

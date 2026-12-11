@@ -148,13 +148,12 @@ export function GeneratorConsole() {
         ) : (
           <>
             <div className="qr-preview">
-              <div className="qr-glow" />
-              <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+              <div className="qr-frame">
                 <QRCodeSVG
                   value={transaction.qrString}
-                  size={200}
-                  bgColor="transparent"
-                  fgColor="#eef5ff"
+                  size={210}
+                  bgColor="#ffffff"
+                  fgColor="#0f172a"
                   level="M"
                   includeMargin={false}
                 />

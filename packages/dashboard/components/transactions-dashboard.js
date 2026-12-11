@@ -1,14 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { apiRequest, formatCurrency, formatDateTime, formatRevenueByCurrency } from "../lib/api";
 import { useMerchantSession } from "./merchant-session";
-import { OnboardingCard } from "./onboarding-card";
 import { TransactionDetailDrawer } from "./transaction-detail-drawer";
 import { useVoiceAlerts } from "./voice-provider";
 
 export function TransactionsDashboard() {
-  const { apiKey, error: sessionError, selectedMerchant } = useMerchantSession();
+  const { error: sessionError, selectedMerchant } = useMerchantSession();
   const { announcePayment } = useVoiceAlerts();
   const seenStatusesRef = useRef(new Map());
   const initializedRef = useRef(false);
@@ -26,7 +26,6 @@ export function TransactionsDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedTransaction, setSelectedTransaction] = useState(null);
-  const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
     seenStatusesRef.current = new Map();
@@ -84,73 +83,50 @@ export function TransactionsDashboard() {
     };
   }, [selectedMerchant?.id, announcePayment]);
 
-  // Auto-show onboarding if there is no merchant yet
-  const needsOnboarding = !selectedMerchant || !apiKey;
   const revenueLines = formatRevenueByCurrency(data.stats.revenueByCurrency);
 
   return (
     <section className="stack-gap">
       <div className="hero hero-wide">
         <div className="hero-copy">
-          <p className="eyebrow">Merchant Ops</p>
-          <h2>Payment command center</h2>
-
+          <p className="eyebrow">Merchant Overview</p>
+          <h2>Transactions</h2>
+          <div className="hero-actions">
+            <Link href="/generator" className="button button-primary">
+              + Generate QR
+            </Link>
+            {!selectedMerchant ? (
+              <Link href="/settings" className="button">
+                Setup Merchant in Settings →
+              </Link>
+            ) : null}
+          </div>
         </div>
         <div className="hero-card">
-          <span>Total revenue</span>
+          <span className="muted">Total revenue</span>
           <strong>{revenueLines.length > 0 ? revenueLines.join(" / ") : formatCurrency(0)}</strong>
-          <small className="muted">{selectedMerchant ? selectedMerchant.accountId : "No merchant selected"}</small>
+          <small className="muted">{selectedMerchant ? selectedMerchant.accountId : "No merchant configured"}</small>
         </div>
       </div>
 
       <div className="metrics">
         <article className="metric">
-          <span>Total</span>
+          <span className="muted">Total</span>
           <strong>{data.stats.totalTransactions}</strong>
         </article>
         <article className="metric">
-          <span>Success</span>
-          <strong>{data.stats.successfulTransactions}</strong>
+          <span className="muted">Success</span>
+          <strong className="metric-success">{data.stats.successfulTransactions}</strong>
         </article>
         <article className="metric">
-          <span>Pending</span>
-          <strong>{data.stats.pendingTransactions}</strong>
+          <span className="muted">Pending</span>
+          <strong className="metric-pending">{data.stats.pendingTransactions}</strong>
         </article>
         <article className="metric">
-          <span>Expired</span>
-          <strong>{data.stats.expiredTransactions}</strong>
+          <span className="muted">Expired</span>
+          <strong className="metric-expired">{data.stats.expiredTransactions}</strong>
         </article>
       </div>
-
-      {/* Always show Create Merchant button; auto-show onboarding card if no merchant exists */}
-      {needsOnboarding ? (
-        <OnboardingCard />
-      ) : (
-        <>
-          {!showOnboarding ? (
-            <button
-              className="button"
-              type="button"
-              onClick={() => setShowOnboarding(true)}
-              style={{ alignSelf: "flex-start" }}
-            >
-              + Create new merchant
-            </button>
-          ) : (
-            <div className="stack-gap">
-              <button
-                className="button"
-                type="button"
-                onClick={() => setShowOnboarding(false)}
-                style={{ alignSelf: "flex-start" }}
-              >
-                ✕ Close
-              </button>
-              <OnboardingCard />
-            </div>
-          )}
-        </>
-      )}
 
       {sessionError ? <p className="notice notice-danger">{sessionError}</p> : null}
       {error ? <p className="notice notice-danger">{error}</p> : null}
@@ -159,7 +135,7 @@ export function TransactionsDashboard() {
         <div className="panel-header">
           <h3>Latest transactions</h3>
           <span className="muted">
-            {loading ? "Loading..." : `${data.transactions.length} transaction(s) loaded`}
+            {loading ? "Loading..." : `${data.transactions.length} transaction(s)`}
           </span>
         </div>
         <div className="table">
@@ -171,23 +147,41 @@ export function TransactionsDashboard() {
           </div>
           {data.transactions.map((transaction) => (
             <div className="table-row" key={transaction.id} onClick={() => setSelectedTransaction(transaction)}>
-              <span title={transaction.externalRef || transaction.id} style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap" }}>
+              <span title={transaction.externalRef || transaction.id} className="truncate">
                 {transaction.externalRef || transaction.id.slice(0, 8)}
               </span>
-              <span>{formatCurrency(transaction.amount, transaction.currency)}</span>
+              <strong>{formatCurrency(transaction.amount, transaction.currency)}</strong>
               <span className={`status ${transaction.status.toLowerCase()}`}>{transaction.status}</span>
-              <span>{formatDateTime(transaction.createdAt)}</span>
+              <span className="muted">{formatDateTime(transaction.createdAt)}</span>
             </div>
           ))}
           {!loading && data.transactions.length === 0 ? (
-            <div className="empty-state">No transactions yet. Generate one from the QR page.</div>
+            <div className="empty-state">
+              {selectedMerchant ? (
+                <>
+                  No transactions yet.{" "}
+                  <Link href="/generator" className="text-link">
+                    Generate a payment QR
+                  </Link>{" "}
+                  to get started.
+                </>
+              ) : (
+                <>
+                  No merchant configured yet.{" "}
+                  <Link href="/settings" className="text-link">
+                    Create your merchant in Settings
+                  </Link>
+                  .
+                </>
+              )}
+            </div>
           ) : null}
         </div>
       </section>
 
-      <TransactionDetailDrawer 
-        transaction={selectedTransaction} 
-        onClose={() => setSelectedTransaction(null)} 
+      <TransactionDetailDrawer
+        transaction={selectedTransaction}
+        onClose={() => setSelectedTransaction(null)}
       />
     </section>
   );
