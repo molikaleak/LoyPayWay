@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiRequest, formatCurrency, formatDateTime } from "../lib/api";
 import { QRCodeSVG } from "qrcode.react";
 import { useMerchantSession } from "./merchant-session";
+import { useVoiceAlerts } from "./voice-provider";
 
 export function GeneratorConsole() {
   const { apiKey, selectedMerchant } = useMerchantSession();
+  const { announcePayment, speaking, voiceError } = useVoiceAlerts();
+  const announcedIdsRef = useRef(new Set());
   const [form, setForm] = useState({
     amount: "4.50",
     currency: "USD",
@@ -30,6 +33,17 @@ export function GeneratorConsole() {
           setTransaction(data.transaction);
           if (data.transaction.status !== "PENDING") {
             setStatus(`Transaction ${data.transaction.status.toLowerCase()} at ${formatDateTime(data.transaction.confirmedAt)}`);
+            if (
+              data.transaction.status === "SUCCESS" &&
+              !announcedIdsRef.current.has(data.transaction.id)
+            ) {
+              announcedIdsRef.current.add(data.transaction.id);
+              void announcePayment({
+                transactionId: data.transaction.id,
+                amount: data.transaction.amount,
+                currency: data.transaction.currency,
+              });
+            }
           }
         }
       } catch (error) {
@@ -43,7 +57,7 @@ export function GeneratorConsole() {
       active = false;
       window.clearInterval(interval);
     };
-  }, [transaction?.id, transaction?.status]);
+  }, [transaction?.id, transaction?.status, announcePayment]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -166,6 +180,24 @@ export function GeneratorConsole() {
                 <strong>{formatDateTime(transaction.confirmedAt)}</strong>
               </div>
             </div>
+            {transaction.status === "SUCCESS" ? (
+              <button
+                type="button"
+                className="button button-primary"
+                disabled={speaking}
+                onClick={() =>
+                  announcePayment({
+                    transactionId: transaction.id,
+                    amount: transaction.amount,
+                    currency: transaction.currency,
+                    force: true,
+                  })
+                }
+              >
+                {speaking ? "🔊 Announcing..." : "🔊 Replay Voice Announcement"}
+              </button>
+            ) : null}
+            {voiceError ? <p className="notice notice-danger">{voiceError}</p> : null}
           </>
         )}
       </section>

@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiRequest, formatCurrency, formatDateTime, formatRevenueByCurrency } from "../lib/api";
 import { useMerchantSession } from "./merchant-session";
 import { OnboardingCard } from "./onboarding-card";
 import { TransactionDetailDrawer } from "./transaction-detail-drawer";
+import { useVoiceAlerts } from "./voice-provider";
 
 export function TransactionsDashboard() {
   const { apiKey, error: sessionError, selectedMerchant } = useMerchantSession();
+  const { announcePayment } = useVoiceAlerts();
+  const seenStatusesRef = useRef(new Map());
+  const initializedRef = useRef(false);
   const [data, setData] = useState({
     transactions: [],
     stats: {
@@ -25,6 +29,11 @@ export function TransactionsDashboard() {
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
+    seenStatusesRef.current = new Map();
+    initializedRef.current = false;
+  }, [selectedMerchant?.id]);
+
+  useEffect(() => {
     let active = true;
 
     async function load() {
@@ -37,6 +46,23 @@ export function TransactionsDashboard() {
         setError("");
         const response = await apiRequest(`/api/qr/transactions?merchantId=${selectedMerchant.id}`);
         if (active) {
+          const nextTransactions = response.transactions || [];
+          if (initializedRef.current) {
+            for (const tx of nextTransactions) {
+              const prevStatus = seenStatusesRef.current.get(tx.id);
+              if (tx.status === "SUCCESS" && prevStatus !== "SUCCESS") {
+                void announcePayment({
+                  transactionId: tx.id,
+                  amount: tx.amount,
+                  currency: tx.currency,
+                });
+              }
+            }
+          }
+          for (const tx of nextTransactions) {
+            seenStatusesRef.current.set(tx.id, tx.status);
+          }
+          initializedRef.current = true;
           setData(response);
         }
       } catch (requestError) {
@@ -56,7 +82,7 @@ export function TransactionsDashboard() {
       active = false;
       window.clearInterval(interval);
     };
-  }, [selectedMerchant?.id]);
+  }, [selectedMerchant?.id, announcePayment]);
 
   // Auto-show onboarding if there is no merchant yet
   const needsOnboarding = !selectedMerchant || !apiKey;

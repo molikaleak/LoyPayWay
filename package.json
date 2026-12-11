@@ -10,6 +10,7 @@
     "dev:server": "npm run dev -w @loy-payway/server",
     "dev:dashboard": "npm run dev -w @loy-payway/dashboard",
     "start:server": "npm run start -w @loy-payway/server",
+    "start:dashboard": "npm run start -w @loy-payway/dashboard",
     "build:dashboard": "npm run build -w @loy-payway/dashboard",
     "test": "npm run test -w @loy-payway/core"
   },

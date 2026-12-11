@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MerchantSessionProvider } from "../components/merchant-session";
 import { ShellHeader } from "../components/shell-header";
 import { SidebarNav } from "../components/sidebar-nav";
+import { VoiceProvider } from "../components/voice-provider";
 
 export const metadata = {
   title: "Loy Payway Dashboard",
@@ -14,19 +15,21 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <MerchantSessionProvider>
-          <div className="shell">
-            <aside className="sidebar">
-              <div className="brand-card">
-                <p className="eyebrow">Cambodia Bakong Middleware</p>
-                <h1>Loy Payway</h1>
-              </div>
-              <SidebarNav />
-            </aside>
-            <main className="main">
-              <ShellHeader />
-              {children}
-            </main>
-          </div>
+          <VoiceProvider>
+            <div className="shell">
+              <aside className="sidebar">
+                <div className="brand-card">
+                  <p className="eyebrow">Cambodia Bakong Middleware</p>
+                  <h1>Loy Payway</h1>
+                </div>
+                <SidebarNav />
+              </aside>
+              <main className="main">
+                <ShellHeader />
+                {children}
+              </main>
+            </div>
+          </VoiceProvider>
         </MerchantSessionProvider>
       </body>
     </html>
